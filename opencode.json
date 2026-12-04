@@ -28,6 +28,13 @@
         "@playwright/mcp@latest"
       ],
       "enabled": true
+    },
+    "supabase": {
+      "type": "remote",
+      "url": "https://mcp.supabase.com/mcp?project_ref=vserngsrofpwlqthygle&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks",
+      "oauth": {
+        "scope": "organizations:read projects:read projects:write database:read database:write analytics:read secrets:read edge_functions:read edge_functions:write environment:read environment:write storage:read storage:write"
+      }
     }
   }
 }
