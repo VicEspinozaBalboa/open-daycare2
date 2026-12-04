@@ -1,6 +1,6 @@
 # SPEC 07 — Migración inicial de la tabla `daycares`
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna (primera spec de base de datos)
 > **Fecha:** 2026-12-04
 > **Objetivo:** Crear `public.daycares` en Supabase mediante migraciones SQL versionadas, con RLS activo y una guardería inicial sembrada.
@@ -90,22 +90,22 @@ on conflict (id) do nothing;
 
 ## Acceptance criteria
 
-- [ ] Existe `supabase/migrations/20261204120000_create_daycares.sql`.
-- [ ] Existe `supabase/migrations/20261204120500_seed_daycares.sql`.
-- [ ] `list_tables` (schema `public`) incluye `daycares`.
-- [ ] `public.daycares` tiene exactamente las columnas `id`, `name`, `created_at`, `updated_at`.
-- [ ] `id` es `uuid`, PK, con default `gen_random_uuid()`.
-- [ ] `name` es `text` y `NOT NULL`.
-- [ ] Insertar `name = ''` o `name = '   '` falla por el `CHECK`.
-- [ ] `created_at` y `updated_at` son `timestamptz NOT NULL DEFAULT now()`.
-- [ ] Un `UPDATE` sobre una fila cambia `updated_at` automáticamente.
-- [ ] `public.daycares` tiene RLS habilitado (`relrowsecurity = true`).
-- [ ] No existen policies en `public.daycares` (cuenta 0), de forma intencional.
-- [ ] Existe una fila con `id = '00000000-0000-0000-0000-000000000001'` y `name = 'Guardería Sala Soles'`.
-- [ ] Aplicar de nuevo el seed no duplica la fila.
-- [ ] `get_advisors` (security) no reporta hallazgos críticos; el aviso `rls_enabled_no_policy` está documentado como esperado.
-- [ ] `list_migrations` sigue vacío y eso está documentado como comportamiento esperado sin CLI.
-- [ ] No se modificó ningún archivo de la aplicación (`app/`, `components/`, `components`, `package.json`).
+- [x] Existe `supabase/migrations/20261204120000_create_daycares.sql`.
+- [x] Existe `supabase/migrations/20261204120500_seed_daycares.sql`.
+- [x] `list_tables` (schema `public`) incluye `daycares`.
+- [x] `public.daycares` tiene exactamente las columnas `id`, `name`, `created_at`, `updated_at`.
+- [x] `id` es `uuid`, PK, con default `gen_random_uuid()`.
+- [x] `name` es `text` y `NOT NULL`.
+- [x] Insertar `name = ''` o `name = '   '` falla por el `CHECK`.
+- [x] `created_at` y `updated_at` son `timestamptz NOT NULL DEFAULT now()`.
+- [x] Un `UPDATE` sobre una fila cambia `updated_at` automáticamente.
+- [x] `public.daycares` tiene RLS habilitado (`relrowsecurity = true`).
+- [x] No existen policies en `public.daycares` (cuenta 0), de forma intencional.
+- [x] Existe una fila con `id = '00000000-0000-0000-0000-000000000001'` y `name = 'Guardería Sala Soles'`.
+- [x] Aplicar de nuevo el seed no duplica la fila.
+- [x] `get_advisors` (security) no reporta hallazgos críticos; el aviso `rls_enabled_no_policy` está documentado como esperado.
+- [x] `list_migrations` sigue vacío y eso está documentado como comportamiento esperado sin CLI.
+- [x] No se modificó ningún archivo de la aplicación (`app/`, `components/`, `components`, `package.json`).
 
 ## Decisions
 
@@ -142,3 +142,29 @@ on conflict (id) do nothing;
 - Cambios de UI o de código de la aplicación.
 
 Cada uno de esos, si llega, va en su propia spec.
+
+## Verification evidence
+
+Verificado el 2026-12-04 en la rama `spec-07-create-daycares-table`.
+
+- Migraciones versionadas creadas en `supabase/migrations/`:
+  - `20261204120000_create_daycares.sql`
+  - `20261204120500_seed_daycares.sql`
+- Aplicadas con el MCP `execute_sql` usando el contenido exacto de cada archivo.
+- `list_tables` (schema `public`) incluye `public.daycares` con `rls_enabled: true`.
+- Columnas verificadas con `information_schema.columns`:
+
+  | Columna | Tipo | Nullable | Default |
+  | --- | --- | --- | --- |
+  | `id` | `uuid` | `NO` | `gen_random_uuid()` |
+  | `name` | `text` | `NO` | — |
+  | `created_at` | `timestamp with time zone` | `NO` | `now()` |
+  | `updated_at` | `timestamp with time zone` | `NO` | `now()` |
+
+- RLS: `pg_class.relrowsecurity = true`; `pg_policies` devuelve `0` policies (intencional).
+- Trigger `set_daycares_updated_at` presente. Un `UPDATE` de prueba movió `updated_at` de `2026-12-04 22:42:24.697678+00` a `2026-12-04 22:42:27.786849+00`; la fila temporal se eliminó al terminar.
+- Seed: existe `id = '00000000-0000-0000-0000-000000000001'`, `name = 'Guardería Sala Soles'`.
+- Idempotencia: reaplicar el seed deja exactamente `1` fila con ese UUID.
+- `get_advisors` (security): sin hallazgos críticos. `rls_enabled_no_policy` sobre `daycares` es `INFO` y esperado. Aparecen además dos `WARN` preexistentes sobre `public.rls_auto_enable()` (`SECURITY DEFINER`), ajenos a esta spec.
+- `list_migrations` sigue vacío: el historial nativo lo crea el CLI, que no se adopta en esta spec.
+- No se modificó ningún archivo de la aplicación.
