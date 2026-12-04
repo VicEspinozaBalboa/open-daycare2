@@ -1,9 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "lsp" : true,
   "command": {
     "spec": {
       "description": "Crea especificaciones de pantallas y funcionalidades",
       "template": "Carga y sigue la skill spec en .agents/skills/spec/SKILL.md.\n\nFeature: $ARGUMENTS"
+    }
+  },
+  "references": {
+    "docs": {
+      "path": "../../07-DB-Schema",
+      "description": "Documentación de la base de datos"
     }
   },
   "permission": {
@@ -12,18 +19,15 @@
     },
     "bash": "allow"
   },
-  "mcp": {
+   "mcp": {
     "playwright": {
       "type": "local",
       "command": [
-        "/Users/strider/.nvm/versions/node/v22.20.0/bin/npx",
+        "npx",
         "-y",
         "@playwright/mcp@latest"
       ],
-      "enabled": true,
-      "environment": {
-        "PATH": "/Users/strider/.nvm/versions/node/v22.20.0/bin:/usr/local/bin:/usr/bin:/bin"
-      }
+      "enabled": true
     }
   }
 }

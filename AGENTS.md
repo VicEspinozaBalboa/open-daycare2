@@ -25,20 +25,30 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `app/page.tsx` is still the default create-next-app scaffold — the real UI has not been built yet.
 - `references/pantallas/*.dc.html` are the design source of truth for each screen; open `references/pantallas/index.dc.html` for the catalog of 15 screens. `references/screenshots/*.png` are rendered previews. Implement against these: fonts are Fredoka (headings) + Nunito (body) on a warm palette (background `#f6ecdf`, accent `#d9583c`/`#f2937a`, staff blue `#2e89a6`, family purple `#7b5fc0`).
 
+## Supabase / Database
+
+- The backend runs on Supabase (Postgres). The full schema reference lives at `../../07-DB-Schema/opendaycare-database-schema.md` (also exposed as the `docs` reference in `opencode.json`). Read it before designing queries, migrations, or RLS.
+- Connection secret is `SUPABASE_DB_PASSWORD` in `.env` (template in `.env.template`). Never commit `.env` and never expose `service_role`/secret keys to the browser — only `NEXT_PUBLIC_*` reaches the client.
+- Supabase MCP tools are available: use `list_tables`/`execute_sql` to inspect and query, `apply_migration` for DDL, and `get_advisors`/`get_issues` to check security and performance after changes.
+- Supabase changes frequently. Before implementing, load the `supabase` skill (it points to current docs/changelog) instead of relying on training data.
+
 ## MCPs
 
 - Playwright: screenshots and any Playwright output go in `.playwright-mcp/` (gitignored).
 - Context7: use it to fetch current framework docs instead of relying on training data.
+- Supabase: inspect schema/data, run migrations, and audit security/performance (see the Supabase section above).
 
 ## Agents
 
 - `spec-verifier`: Verifies acceptance criteria of a spec file. Reviews implementation against each criterion, fixes code/spec issues found, and marks checkboxes. Uses Playwright MCP with vision to compare screenshots against references, and Context7 MCP to validate Next.js best practices.
 
-## Spec Driven Development - Skills
+## Skills
 
-- /spec Usaremos esta habilidad para crear las especificaciones.
-- /spec-impl Usaremos esta skill para hacer las implementaciones.
-- /verify-spec Usaremos este comando para verificar los criterios de aceptación de una spec.
+- `/spec` — diseña especificaciones (spec-driven) antes de escribir código.
+- `/spec-impl` — implementa una spec aprobada en una rama propia, paso a paso.
+- `/verify-spec` — verifica los criterios de aceptación de una spec.
+- `supabase` — **cargar antes de cualquier tarea con Supabase** (Auth, RLS, Storage, Edge Functions, `supabase-js`/`@supabase/ssr`, migraciones, CLI/MCP, debugging/logs). Apunta a docs y changelog actuales.
+- `supabase-postgres-best-practices` — **cargar antes de escribir/cambiar cualquier cosa en Postgres**: esquema, tipos de columnas, migraciones, RLS y políticas, índices, triggers, funciones, pg_cron/pgmq, pgvector, y al diagnosticar queries lentas/timeouts/bloqueos.
 
 ## Reglas de código
 
