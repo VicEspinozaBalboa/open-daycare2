@@ -50,6 +50,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `supabase` — **cargar antes de cualquier tarea con Supabase** (Auth, RLS, Storage, Edge Functions, `supabase-js`/`@supabase/ssr`, migraciones, CLI/MCP, debugging/logs). Apunta a docs y changelog actuales.
 - `supabase-postgres-best-practices` — **cargar antes de escribir/cambiar cualquier cosa en Postgres**: esquema, tipos de columnas, migraciones, RLS y políticas, índices, triggers, funciones, pg_cron/pgmq, pgvector, y al diagnosticar queries lentas/timeouts/bloqueos.
 
+## Specs
+
+- Save specs under `spec/`.
+- Database-related specs (schema, migrations, RLS, tables, SQL functions, indexes, policies, etc.) must go in `spec/database/`.
+
 ## Reglas de código
 
 - Usar código limpio, nombres, funciones, variables, etc. en inglés.
