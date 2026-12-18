@@ -1,6 +1,6 @@
 # SPEC 08 — Tabla `users` y enums de usuario
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 07 (daycares)
 > **Fecha:** 2026-12-18
 > **Objetivo:** Crear `public.users` y los enums `user_role` y `user_status` en Supabase mediante migraciones versionadas, con un trigger que sincroniza los nuevos usuarios de Auth, RLS activo y un usuario staff de prueba, donde cada usuario pertenece a una guardería y cada guardería tiene muchos usuarios.
@@ -170,6 +170,25 @@ role = 'staff'
 - [ ] `get_advisors` (security) no reporta hallazgos críticos; `rls_enabled_no_policy` y los `WARN` preexistentes sobre `public.rls_auto_enable()` quedan documentados como esperados.
 - [ ] `list_migrations` sigue vacío y eso queda documentado como comportamiento esperado sin CLI.
 - [ ] No se modificaron archivos de la aplicación (`app/`, `components/`, `package.json`).
+
+## Verification
+
+Evidencia registrada el 2026-12-18 tras aplicar la spec:
+
+- `list_tables` (`public`) devuelve `public.daycares` y `public.users`, ambos con `rls_enabled: true`; `private` no aparece en la Data API.
+- `information_schema.columns` devuelve 10 columnas en `public.users` con los tipos y defaults del data model.
+- `pg_enum` devuelve exactamente `staff`, `parent`, `admin` para `user_role` y `pending`, `active` para `user_status`.
+- `pg_indexes` devuelve `users_daycare_id_idx` sobre `public.users(daycare_id)` además del índice primario.
+- `pg_class.relrowsecurity` es `true` y `pg_policies` devuelve 0 filas para `public.users`.
+- `information_schema.role_table_grants` devuelve `anon`: `SELECT`; `authenticated`: `DELETE, INSERT, SELECT, UPDATE`; `service_role`: acceso total. Los permisos por defecto del esquema `public` se revocaron explícitamente en la migración para lograr este resultado.
+- `pg_proc` confirma `private.handle_new_user()` con `prosecdef = true` y `search_path=""`; `has_function_privilege` confirma sin `EXECUTE` para `public`, `anon` y `authenticated`, y con `EXECUTE` para `supabase_auth_admin`.
+- `pg_trigger` confirma `on_auth_user_created` `AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION private.handle_new_user()`.
+- Seed staff: 1 fila en `auth.users`, 1 en `auth.identities` y 1 perfil con `role = 'staff'`, `status = 'active'`, `full_name = 'Staff Demo'` y `daycare_id = '00000000-0000-0000-0000-000000000001'`.
+- `encrypted_password = extensions.crypt('Abc12345@', encrypted_password)` devuelve `true`.
+- Reaplicar la seed mantiene 1 usuario, 1 identidad, 1 perfil y `role = 'staff'`.
+- `get_advisors` (security) no reporta hallazgos críticos. Se documentan como esperados: `rls_enabled_no_policy` en `daycares` y `users`, los dos `WARN` preexistentes sobre `public.rls_auto_enable()` de SPEC 07 y el `WARN` de `auth_leaked_password_protection`, fuera del alcance de esta spec.
+- `list_migrations` devuelve una lista vacía porque el historial nativo lo crea el CLI de Supabase, que no se adopta; `supabase/migrations/` es la fuente de verdad.
+- `git status` no muestra cambios en `app/`, `components/` ni `package.json`. No se ejecutan lint ni typecheck porque no hay código de la app modificado.
 
 ## Decisions
 
