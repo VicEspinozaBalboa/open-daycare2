@@ -141,35 +141,35 @@ role = 'staff'
 
 ## Acceptance criteria
 
-- [ ] Existen `supabase/migrations/20261218120000_create_user_enums_and_users.sql` y `supabase/migrations/20261218120500_seed_staff_user.sql`.
-- [ ] `public.user_role` contiene exactamente `staff`, `parent` y `admin`; `public.user_status` contiene exactamente `pending` y `active`.
-- [ ] `list_tables` (schema `public`) incluye `public.users` con `rls_enabled: true`.
-- [ ] `public.users` tiene exactamente 10 columnas: `id`, `daycare_id`, `role`, `status`, `full_name`, `avatar_url`, `notify_on_post`, `daily_summary_enabled`, `created_at`, `updated_at`.
-- [ ] `id` es `uuid`, PK y FK a `auth.users(id)` con `ON DELETE CASCADE`.
-- [ ] `daycare_id` es `uuid`, `NOT NULL` y FK a `public.daycares(id)` con `ON DELETE RESTRICT`.
-- [ ] `role` es `public.user_role NOT NULL DEFAULT 'parent'`.
-- [ ] `status` es `public.user_status NOT NULL DEFAULT 'active'`.
-- [ ] `full_name` es `text NOT NULL` e insertar `''` o `'   '` falla por el `CHECK`.
-- [ ] `avatar_url` es `text` nullable.
-- [ ] `notify_on_post` y `daily_summary_enabled` son `boolean NOT NULL DEFAULT true`.
-- [ ] `created_at` y `updated_at` son `timestamptz NOT NULL DEFAULT now()`.
-- [ ] Existe el índice `users_daycare_id_idx` sobre `public.users(daycare_id)`.
-- [ ] Un `UPDATE` sobre `public.users` cambia `updated_at` mediante `set_users_updated_at`.
-- [ ] `public.users` tiene 0 policies, de forma intencional.
-- [ ] `anon` tiene `SELECT` sobre `public.users`, `authenticated` tiene `SELECT/INSERT/UPDATE/DELETE` y `service_role` tiene acceso total.
-- [ ] Existe el esquema `private` y no aparece como esquema expuesto en la Data API.
-- [ ] `private.handle_new_user()` es `SECURITY DEFINER` con `search_path = ''`.
-- [ ] `public`, `anon` y `authenticated` no tienen `EXECUTE` sobre `private.handle_new_user()`; `supabase_auth_admin` sí.
-- [ ] `auth.users` tiene el trigger `on_auth_user_created` `AFTER INSERT`.
-- [ ] Al insertar un usuario de Auth sin metadata, el trigger crea un perfil con `daycare_id = '00000000-0000-0000-0000-000000000001'`, `role = 'parent'` y `full_name` igual al prefijo del email.
-- [ ] Existe 1 fila en `auth.users` con `id = '00000000-0000-0000-0000-000000000002'` y `email = 'vespinoza@google.com'`.
-- [ ] Existe 1 fila en `auth.identities` con `user_id` y `provider_id` iguales al UUID del staff y `provider = 'email'`.
-- [ ] Existe 1 fila en `public.users` para ese mismo UUID con `role = 'staff'`, `status = 'active'`, `full_name = 'Staff Demo'` y `daycare_id = '00000000-0000-0000-0000-000000000001'`.
-- [ ] `encrypted_password` coincide con `extensions.crypt('Abc12345@', encrypted_password)`.
-- [ ] Reaplicar la migración de seed no duplica usuarios, identidades ni perfiles.
-- [ ] `get_advisors` (security) no reporta hallazgos críticos; `rls_enabled_no_policy` y los `WARN` preexistentes sobre `public.rls_auto_enable()` quedan documentados como esperados.
-- [ ] `list_migrations` sigue vacío y eso queda documentado como comportamiento esperado sin CLI.
-- [ ] No se modificaron archivos de la aplicación (`app/`, `components/`, `package.json`).
+- [x] Existen `supabase/migrations/20261218120000_create_user_enums_and_users.sql` y `supabase/migrations/20261218120500_seed_staff_user.sql`.
+- [x] `public.user_role` contiene exactamente `staff`, `parent` y `admin`; `public.user_status` contiene exactamente `pending` y `active`.
+- [x] `list_tables` (schema `public`) incluye `public.users` con `rls_enabled: true`.
+- [x] `public.users` tiene exactamente 10 columnas: `id`, `daycare_id`, `role`, `status`, `full_name`, `avatar_url`, `notify_on_post`, `daily_summary_enabled`, `created_at`, `updated_at`.
+- [x] `id` es `uuid`, PK y FK a `auth.users(id)` con `ON DELETE CASCADE`.
+- [x] `daycare_id` es `uuid`, `NOT NULL` y FK a `public.daycares(id)` con `ON DELETE RESTRICT`.
+- [x] `role` es `public.user_role NOT NULL DEFAULT 'parent'`.
+- [x] `status` es `public.user_status NOT NULL DEFAULT 'active'`.
+- [x] `full_name` es `text NOT NULL` e insertar `''` o `'   '` falla por el `CHECK`.
+- [x] `avatar_url` es `text` nullable.
+- [x] `notify_on_post` y `daily_summary_enabled` son `boolean NOT NULL DEFAULT true`.
+- [x] `created_at` y `updated_at` son `timestamptz NOT NULL DEFAULT now()`.
+- [x] Existe el índice `users_daycare_id_idx` sobre `public.users(daycare_id)`.
+- [x] Un `UPDATE` sobre `public.users` cambia `updated_at` mediante `set_users_updated_at`.
+- [x] `public.users` tiene 0 policies, de forma intencional.
+- [x] `anon` tiene `SELECT` sobre `public.users`, `authenticated` tiene `SELECT/INSERT/UPDATE/DELETE` y `service_role` tiene acceso total.
+- [x] Existe el esquema `private` y no aparece como esquema expuesto en la Data API.
+- [x] `private.handle_new_user()` es `SECURITY DEFINER` con `search_path = ''`.
+- [x] `public`, `anon` y `authenticated` no tienen `EXECUTE` sobre `private.handle_new_user()`; `supabase_auth_admin` sí.
+- [x] `auth.users` tiene el trigger `on_auth_user_created` `AFTER INSERT`.
+- [x] Al insertar un usuario de Auth sin metadata, el trigger crea un perfil con `daycare_id = '00000000-0000-0000-0000-000000000001'`, `role = 'parent'` y `full_name` igual al prefijo del email.
+- [x] Existe 1 fila en `auth.users` con `id = '00000000-0000-0000-0000-000000000002'` y `email = 'vespinoza@google.com'`.
+- [x] Existe 1 fila en `auth.identities` con `user_id` y `provider_id` iguales al UUID del staff y `provider = 'email'`.
+- [x] Existe 1 fila en `public.users` para ese mismo UUID con `role = 'staff'`, `status = 'active'`, `full_name = 'Staff Demo'` y `daycare_id = '00000000-0000-0000-0000-000000000001'`.
+- [x] `encrypted_password` coincide con `extensions.crypt('Abc12345@', encrypted_password)`.
+- [x] Reaplicar la migración de seed no duplica usuarios, identidades ni perfiles.
+- [x] `get_advisors` (security) no reporta hallazgos críticos; `rls_enabled_no_policy` y los `WARN` preexistentes sobre `public.rls_auto_enable()` quedan documentados como esperados.
+- [x] `list_migrations` sigue vacío y eso queda documentado como comportamiento esperado sin CLI.
+- [x] No se modificaron archivos de la aplicación (`app/`, `components/`, `package.json`).
 
 ## Verification
 
