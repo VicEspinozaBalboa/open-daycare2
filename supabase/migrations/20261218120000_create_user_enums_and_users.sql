@@ -24,6 +24,8 @@ create trigger set_users_updated_at
 
 alter table public.users enable row level security;
 
+revoke insert, update, delete, truncate, references, trigger on public.users from anon;
+revoke truncate, references, trigger on public.users from authenticated;
 grant select on public.users to anon;
 grant select, insert, update, delete on public.users to authenticated;
 grant all on public.users to service_role;
