@@ -28,7 +28,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Supabase / Database
 
 - The backend runs on Supabase (Postgres). The full schema reference lives at `../../07-DB-Schema/opendaycare-database-schema.md` (also exposed as the `docs` reference in `opencode.json`). Read it before designing queries, migrations, or RLS.
-- Connection secret is `SUPABASE_DB_PASSWORD` in `.env` (template in `.env.template`). Never commit `.env` and never expose `service_role`/secret keys to the browser — only `NEXT_PUBLIC_*` reaches the client.
+- App-to-DB access uses Supabase's Next.js packages: `@supabase/supabase-js` + `@supabase/ssr`. Use the shared helpers: `utils/supabase/client.ts` (`createBrowserClient`, client components), `utils/supabase/server.ts` (`createServerClient` + `cookies()`, server components/actions/route handlers), and `utils/supabase/middleware.ts` (`updateSession`) wired from `proxy.ts` (Next.js 16 entrypoint; not `middleware.ts`) to refresh sessions via `auth.getClaims()`.
+- Env: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`; `SUPABASE_DB_PASSWORD` in `.env` (template in `.env.template`). Never commit `.env*` (except `.env.template`) and never expose `service_role`/secret keys to the browser — only `NEXT_PUBLIC_*` reaches the client.
 - Supabase MCP tools are available: use `list_tables`/`execute_sql` to inspect and query, `apply_migration` for DDL, and `get_advisors`/`get_issues` to check security and performance after changes.
 - Supabase changes frequently. Before implementing, load the `supabase` skill (it points to current docs/changelog) instead of relying on training data.
 
